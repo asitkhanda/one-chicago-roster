@@ -13,14 +13,6 @@ export function buildWebSiteJsonLd() {
     description:
       "The definitive in-universe watch order for Chicago Fire, P.D., Med, Justice, and crossover episodes.",
     inLanguage: "en-US",
-    potentialAction: {
-      "@type": "SearchAction",
-      target: {
-        "@type": "EntryPoint",
-        urlTemplate: `${siteUrl}/?q={search_term_string}`,
-      },
-      "query-input": "required name=search_term_string",
-    },
   };
 }
 
@@ -59,47 +51,6 @@ export function buildItemListJsonLd(dataset: EpisodeDataset) {
       "Chronological episode order for Chicago Fire, Chicago P.D., Chicago Med, Chicago Justice, and crossover episodes.",
     numberOfItems: dataset.episodeCount,
     itemListOrder: "https://schema.org/ItemListOrderAscending",
-  };
-}
-
-export function buildFaqJsonLd() {
-  return {
-    "@context": "https://schema.org",
-    "@type": "FAQPage",
-    mainEntity: [
-      {
-        "@type": "Question",
-        name: "What is the correct order to watch One Chicago?",
-        acceptedAnswer: {
-          "@type": "Answer",
-          text: "Watch One Chicago in in-universe chronological order rather than original air date. One Chicago Roster lists every Chicago Fire, Chicago P.D., Chicago Med, Chicago Justice, and crossover episode in the community-curated timeline maintained by Game Over Gallery.",
-        },
-      },
-      {
-        "@type": "Question",
-        name: "Should I watch One Chicago in air date or chronological order?",
-        acceptedAnswer: {
-          "@type": "Answer",
-          text: "For a first binge through the franchise, in-universe chronological order is recommended so crossover storylines and character arcs play out in narrative sequence. One Chicago Roster follows the community spreadsheet timeline, which may differ from broadcast order.",
-        },
-      },
-      {
-        "@type": "Question",
-        name: "How many episodes are in the One Chicago universe?",
-        acceptedAnswer: {
-          "@type": "Answer",
-          text: "The roster tracks more than 800 episodes across Chicago Fire, Chicago P.D., Chicago Med, Chicago Justice, and related crossover shows. The count is updated daily from the community Google Sheet.",
-        },
-      },
-      {
-        "@type": "Question",
-        name: "Where do crossover episodes fit in the One Chicago watch order?",
-        acceptedAnswer: {
-          "@type": "Answer",
-          text: "Crossover episodes are placed at their in-universe story position in the roster, not grouped by show. Search the roster for crossover notes or filter by show to see where each series intersects.",
-        },
-      },
-    ],
   };
 }
 

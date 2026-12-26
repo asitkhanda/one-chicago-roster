@@ -1,66 +1,94 @@
-import Image from "next/image";
+import { Check } from "@phosphor-icons/react";
+
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Progress } from "@/components/ui/progress";
+import { formatAirDate } from "@/lib/episodes";
+import type { Episode } from "@/lib/types";
+
+import { ColorToggle } from "./ColorToggle";
+import { Hero } from "./Hero";
 
 type SiteHeaderProps = {
-  episodeCount: number;
-  syncedAt: string;
+  heading?: string;
+  /** First unwatched episode among the shows that are on. */
+  next?: Episode;
+  nextTag?: string;
+  hasShows: boolean;
+  watchedCount: number;
+  totalCount: number;
+  /** Episode just marked watched from here, so it can be undone. */
+  lastMarked: Episode | null;
+  onMarkWatched: (episode: Episode) => void;
+  onUndo: () => void;
+  onFind: (order: number) => void;
 };
 
-function formatLastUpdated(syncedAt: string) {
-  const formatted = new Intl.DateTimeFormat("en-GB", {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-  }).format(new Date(syncedAt));
+export function SiteHeader({
+  heading = "The One Chicago watch order for Chicago Fire, P.D., Med and crossovers",
+  next,
+  nextTag,
+  hasShows,
+  watchedCount,
+  totalCount,
+  lastMarked,
+  onMarkWatched,
+  onUndo,
+  onFind,
+}: SiteHeaderProps) {
+  const percent = totalCount > 0 ? (watchedCount / totalCount) * 100 : 0;
 
-  return formatted.toUpperCase();
-}
-
-export function SiteHeader({ episodeCount, syncedAt }: SiteHeaderProps) {
   return (
-    <header className="site-header">
-      <div className="site-header-brand" aria-hidden="true">
-        <Image
-          src="/images/header/one-chicago-logo.webp"
-          alt="One Chicago Roster"
-          width={285}
-          height={171}
-          className="site-header-logo"
-          priority
-        />
-      </div>
+    <Hero tools={<ColorToggle />}>
+      <h1 className="hero-heading">{heading}</h1>
 
-      <div className="site-header-collage" aria-hidden="true">
-        <Image
-          src="/images/header/one-chicago-collage.webp"
-          alt="One Chicago franchise cast collage"
-          fill
-          sizes="205px"
-          className="site-header-collage-image"
-          priority
-        />
-      </div>
-
-      <div className="site-header-meta">
-        <div className="site-header-badge-group">
-          <span className="site-header-episode-badge">
-            {episodeCount.toLocaleString()} Episodes
-          </span>
-          <div className="site-header-updated">
-            <span>Last Updated: {formatLastUpdated(syncedAt)}</span>
-            <Image
-              src="/images/header/calendar.png"
-              alt=""
-              width={16}
-              height={16}
-              className="site-header-calendar"
-              aria-hidden="true"
-            />
+      {next ? (
+        <>
+          <p className="hero-title">
+            <span className="hero-kicker">
+              {watchedCount > 0 ? "Watch now" : "Start here"} · #{next.order}
+            </span>
+            {next.title}
+          </p>
+          <p className="hero-meta">
+            {next.series} · {next.episodeCode} · {formatAirDate(next.airDate)}
+            {nextTag && <Badge className="crossover-tag">{nextTag}</Badge>}
+          </p>
+          <div className="hero-actions">
+            <Button className="hero-primary" onClick={() => onMarkWatched(next)}>
+              <Check weight="bold" aria-hidden />
+              Mark watched
+            </Button>
+            <Button className="hero-secondary" onClick={() => onFind(next.order)}>
+              Show in list
+            </Button>
           </div>
-        </div>
-        <p className="site-header-tagline">
-          The in-universe watch order for Chicago Fire, P.D., Med and other crossovers
+        </>
+      ) : (
+        <p className="hero-title">
+          {hasShows ? "You’re all caught up" : "Pick a show to get started"}
+        </p>
+      )}
+
+      <div className="hero-progress">
+        <Progress
+          className="hero-track h-1"
+          value={watchedCount > 0 ? Math.max(percent, 0.5) : 0}
+          aria-label={`${watchedCount} of ${totalCount} episodes watched`}
+        />
+        <p aria-live="polite">
+          {lastMarked ? (
+            <>
+              Marked “{lastMarked.title}” watched.{" "}
+              <Button variant="link" className="hero-undo" onClick={onUndo}>
+                Undo
+              </Button>
+            </>
+          ) : (
+            `${watchedCount} of ${totalCount} watched`
+          )}
         </p>
       </div>
-    </header>
+    </Hero>
   );
 }

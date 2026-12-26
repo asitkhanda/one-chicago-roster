@@ -1,9 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { ArrowLeft } from "@phosphor-icons/react/dist/ssr";
 
+import { Button } from "@/components/ui/button";
+import { Hero } from "@/components/Hero";
 import { SiteFooter } from "@/components/SiteFooter";
 import { StructuredData } from "@/components/StructuredData";
 import { loadDataset } from "@/lib/episodes";
+import { GUIDES, OG_IMAGE } from "@/lib/guides";
+import { SERIES_ICONS, SERIES_LABELS, type SeriesSlug } from "@/lib/series-colors";
 import { buildAboutPageJsonLd } from "@/lib/seo";
 import { getSiteUrl } from "@/lib/site-url";
 
@@ -19,110 +24,132 @@ export const metadata: Metadata = {
     description:
       "Unofficial fan-built companion for binge-watching the One Chicago universe in in-universe order.",
     url: `${getSiteUrl()}/about`,
+    images: [OG_IMAGE],
   },
+};
+
+const TIMELINE_URL =
+  "https://petitcartonvert.tumblr.com/post/158289265736/chicago-franchise-episodes-timeline";
+
+/** Shows with their own watch-order page. */
+const SHOW_PAGES: Partial<Record<SeriesSlug, string>> = {
+  fire: GUIDES.fire.path,
+  pd: GUIDES.pd.path,
+  med: GUIDES.med.path,
 };
 
 export default function AboutPage() {
   const dataset = loadDataset();
+  const shows = [...dataset.shows].sort((a, b) => b.count - a.count);
 
   return (
     <>
       <StructuredData data={buildAboutPageJsonLd()} />
-      <div className="page-shell about-page">
-        <header className="about-header">
-          <div>
-            <p className="eyebrow">About</p>
-            <h1>One Chicago Roster</h1>
-            <p className="subtitle">
-              A fan-built companion for binge-watching the One Chicago universe in in-universe order.
-            </p>
-          </div>
-        </header>
+      <Hero compact onAbout>
+        <h1 className="hero-title">About One Chicago Roster</h1>
+        <p className="hero-lead">
+          {dataset.episodeCount} episodes from {shows.length} shows in one list, so every crossover
+          lands where it belongs in the story.
+        </p>
+      </Hero>
 
-        <article className="about-content">
-          <section>
-            <h2>What this site is</h2>
-            <p>
-              One Chicago Roster turns the community-maintained watch-order spreadsheet into a fast,
-              searchable roster inspired by{" "}
-              <a href="https://arrowverse.info/" target="_blank" rel="noreferrer">
-                arrowverse.info
-              </a>
-              . You can filter by show, search crossovers and cameos, jump to any episode number, and
-              track what you have watched locally in your browser.
-            </p>
-          </section>
+      <main className="page-shell about-page">
+        <Button asChild variant="outline" className="h-10 rounded-full">
+          <Link href="/">
+            <ArrowLeft aria-hidden />
+            Back to roster
+          </Link>
+        </Button>
 
+        <section className="about-shows" aria-labelledby="about-shows">
+          <h2 id="about-shows" className="section-title">
+            The shows
+          </h2>
+          <ul>
+            {shows.map((show) => {
+              const slug = show.slug as SeriesSlug;
+              const href = SHOW_PAGES[slug];
+              const label = SERIES_LABELS[slug] ?? show.name;
+              // Only the SVU and FBI episodes that tie into the Chicago shows are listed.
+              const kind = slug === "svu" || slug === "fbi" ? "related episode" : "episode";
+
+              return (
+                <li key={slug}>
+                  <span className="tile" data-show={slug} aria-hidden="true">
+                    {SERIES_ICONS[slug] && (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={SERIES_ICONS[slug]} alt="" className="tile-logo" />
+                    )}
+                  </span>
+                  {href ? (
+                    <Link href={href} className="about-show-name">
+                      {label}
+                    </Link>
+                  ) : (
+                    <span className="about-show-name">{label}</span>
+                  )}
+                  <span className="episode-meta">
+                    {show.count} {kind}
+                    {show.count === 1 ? "" : "s"}
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+
+        <div className="about-facts">
           <section>
-            <h2>How the order works</h2>
+            <h2>The order</h2>
             <p>
-              The ordering follows the in-universe chronology curated by{" "}
-              <a
-                href="https://petitcartonvert.tumblr.com/post/158289265736/chicago-franchise-episodes-timeline"
-                target="_blank"
-                rel="noreferrer"
-              >
+              Episodes follow the story’s timeline, which can differ from the dates they aired. The
+              timeline is the work of{" "}
+              <a href={TIMELINE_URL} target="_blank" rel="noreferrer">
                 Game Over Gallery / petitcartonvert
-              </a>
-              . Some episodes still follow original air dates while the community verifies timeline
-              placement. Verified rows are highlighted with a blue order number, matching the
-              spreadsheet convention.
-            </p>
-          </section>
-
-          <section>
-            <h2>Data source and sync</h2>
-            <p>
-              Episode data is synced from the{" "}
-              <a
-                href="https://docs.google.com/spreadsheets/d/1d6nnW_I3qrWUujOXi1Db2717wUKX86J4wRZdGOYPDog/edit"
-                target="_blank"
-                rel="noreferrer"
-              >
-                community Google Sheet
-              </a>{" "}
-              using a read-only Google service account in GitHub Actions. During early development, a
-              personal copy of the sheet may be used until direct access to the community sheet is
-              approved.
-            </p>
-            <p>
-              Current dataset: <strong>{dataset.episodeCount} episodes</strong> across{" "}
-              {dataset.shows.length} show groups.
-            </p>
-          </section>
-
-          <section>
-            <h2>Contributing corrections</h2>
-            <p>
-              Timeline corrections belong with the original maintainers. Leave comments on the
-              spreadsheet or reach out via the{" "}
-              <a
-                href="https://petitcartonvert.tumblr.com/post/158289265736/chicago-franchise-episodes-timeline"
-                target="_blank"
-                rel="noreferrer"
-              >
-                Game Over Gallery timeline post
               </a>
               .
             </p>
           </section>
-
           <section>
-            <h2>Attribution and disclaimer</h2>
+            <h2>Updates</h2>
             <p>
-              One Chicago Roster is unofficial fan work. Episode ordering credit goes to Game Over
-              Gallery / petitcartonvert. This site is <strong>not affiliated</strong> with NBCUniversal
-              or Wolf Entertainment.
+              The list is checked every day against the{" "}
+              <a href={dataset.sourceSheetUrl} target="_blank" rel="noreferrer">
+                community spreadsheet
+              </a>
+              . New episodes appear here after they’re added there.
             </p>
           </section>
-
-          <p>
-            <Link href="/">← Back to roster</Link>
-          </p>
-        </article>
+          <section>
+            <h2>Your progress</h2>
+            <p>
+              What you’ve watched is saved in this browser, with no account needed. It won’t carry
+              over to other devices, and clearing your browser data removes it.
+            </p>
+          </section>
+          <section>
+            <h2>Corrections</h2>
+            <p>
+              Think an episode is in the wrong place? Leave a comment on the spreadsheet or on the{" "}
+              <a href={TIMELINE_URL} target="_blank" rel="noreferrer">
+                timeline post
+              </a>
+              , where the order is decided.
+            </p>
+          </section>
+          <section>
+            <h2>Who makes this</h2>
+            <p>
+              <a href="https://asit.work" target="_blank" rel="author noopener">
+                Asit Khanda
+              </a>{" "}
+              builds and maintains this site as a fan project.
+            </p>
+          </section>
+        </div>
 
         <SiteFooter syncedAt={dataset.syncedAt} />
-      </div>
+      </main>
     </>
   );
 }

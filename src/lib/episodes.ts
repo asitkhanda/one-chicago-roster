@@ -61,9 +61,11 @@ export function formatAirDate(airDate: string | null): string {
   const parsed = Date.parse(airDate);
   if (Number.isNaN(parsed)) return airDate;
   return new Intl.DateTimeFormat("en-US", {
-    month: "long",
+    month: "short",
     day: "numeric",
     year: "numeric",
+    // Dates carry no time, so read them in UTC or they slip a day in the Americas.
+    timeZone: "UTC",
   }).format(new Date(parsed));
 }
 

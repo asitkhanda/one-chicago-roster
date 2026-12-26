@@ -1,4 +1,5 @@
 import { loadDataset } from "@/lib/episodes";
+import { GUIDES } from "@/lib/guides";
 import { getSiteUrl } from "@/lib/site-url";
 
 export async function GET() {
@@ -25,6 +26,7 @@ One Chicago Roster is an unofficial fan-built companion for binge-watching the O
 ## Key pages
 
 - / — Interactive episode roster with filters, search, and progress tracking
+${Object.values(GUIDES).map((guide) => `- ${guide.path} — ${guide.label}`).join("\n")}
 - /about — Methodology, data sources, attribution, and disclaimer
 
 ## Watch order guidance

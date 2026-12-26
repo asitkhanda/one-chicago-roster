@@ -4,6 +4,7 @@ import { Analytics } from "@vercel/analytics/next";
 
 import { AgentationToolbar } from "@/components/AgentationToolbar";
 import { ThemeProvider } from "@/components/ThemeProvider";
+import { OG_IMAGE } from "@/lib/guides";
 import { getSiteUrl } from "@/lib/site-url";
 
 import "./globals.css";
@@ -21,18 +22,10 @@ const displayFont = Barlow_Condensed({
 
 const siteUrl = getSiteUrl();
 
-const ogImage = {
-  url: "/og-image.jpg",
-  width: 1200,
-  height: 1800,
-  alt: "One Chicago Collection",
-  type: "image/jpeg",
-};
-
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: "One Chicago Roster — In-Universe Watch Order",
+    default: "One Chicago Watch Order: Fire, P.D. & Med Episodes",
     template: "%s | One Chicago Roster",
   },
   description:
@@ -67,14 +60,14 @@ export const metadata: Metadata = {
     siteName: "One Chicago Roster",
     locale: "en_US",
     type: "website",
-    images: [ogImage],
+    images: [OG_IMAGE],
   },
   twitter: {
     card: "summary_large_image",
     title: "One Chicago Roster",
     description:
       "Watch every One Chicago episode in the correct in-universe order, with filters, search, and progress tracking.",
-    images: [ogImage.url],
+    images: [OG_IMAGE.url],
   },
   icons: {
     icon: "/icon.svg",

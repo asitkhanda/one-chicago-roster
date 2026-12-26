@@ -123,3 +123,13 @@ export function seriesLabelStyle(
   const badge = getSeriesBadgeStyle(slug, darkMode);
   return { color: badge.text };
 }
+
+export const SERIES_SHORT_LABELS: Record<SeriesSlug, string> = {
+  fire: "Fire",
+  pd: "P.D.",
+  med: "Med",
+  justice: "Justice",
+  svu: "SVU",
+  fbi: "FBI",
+  other: "Other",
+};
