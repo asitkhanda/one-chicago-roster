@@ -208,6 +208,14 @@ function buildShows(episodes) {
   return [...bySlug.values()].sort((a, b) => a.firstOrder - b.firstOrder);
 }
 
+// syncedAt is ignored so an unchanged sheet causes no commit or redeploy.
+function isUnchanged(payload) {
+  if (!fs.existsSync(OUTPUT_PATH)) return false;
+  const withoutTimestamp = (data) => JSON.stringify({ ...data, syncedAt: null });
+  const existing = JSON.parse(fs.readFileSync(OUTPUT_PATH, "utf8"));
+  return withoutTimestamp(existing) === withoutTimestamp(payload);
+}
+
 function writeDataset(episodes, sheetId) {
   const cleaned = episodes.map((episode) => {
     const { _sheet: _ignored, ...rest } = episode;
@@ -224,10 +232,14 @@ function writeDataset(episodes, sheetId) {
     episodes: cleaned,
   };
 
+  if (isUnchanged(payload)) {
+    console.log(`No episode changes; left ${OUTPUT_PATH} as is.`);
+    return;
+  }
+
   fs.mkdirSync(path.dirname(OUTPUT_PATH), { recursive: true });
   fs.writeFileSync(OUTPUT_PATH, `${JSON.stringify(payload, null, 2)}\n`);
   console.log(`Wrote ${cleaned.length} episodes to ${OUTPUT_PATH}`);
-  return payload;
 }
 
 async function fetchViaXlsx(sheetId) {
