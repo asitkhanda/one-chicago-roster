@@ -20,7 +20,7 @@ export function SiteHeader({ episodeCount, syncedAt }: SiteHeaderProps) {
     <header className="site-header">
       <div className="site-header-brand" aria-hidden="true">
         <Image
-          src="/images/header/one-chicago-logo.png"
+          src="/images/header/one-chicago-logo.webp"
           alt="One Chicago Roster"
           width={285}
           height={171}
@@ -31,7 +31,7 @@ export function SiteHeader({ episodeCount, syncedAt }: SiteHeaderProps) {
 
       <div className="site-header-collage" aria-hidden="true">
         <Image
-          src="/images/header/one-chicago-collage.png"
+          src="/images/header/one-chicago-collage.webp"
           alt="One Chicago franchise cast collage"
           fill
           sizes="205px"
